@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luau Checkup</title>
+<style>
+*{box-sizing:border-box}body{background:#101622;color:#edf5ff;font:16px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:1120px}
+small,b{color:#61e5c1}small{letter-spacing:3px}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-2px;margin:6px 0}
+p{color:#adbed5}textarea{width:100%;background:#080e18;color:#b9ddff;padding:20px;border:1px solid #39465c;border-radius:12px;font:16px/1.7 monospace;tab-size:4}
+button{border:0;border-radius:8px;background:#61e5c1;color:#102334;padding:12px 18px;font-weight:bold;cursor:pointer;margin:10px 6px 0 0}
+button+button{background:#27344a;color:white}article{padding:14px 0;border-top:1px solid #39465c}b{display:inline-block;min-width:170px}
+</style>
+<main><small>ROBLOX / OUTILS DE DÉVELOPPEMENT</small><h1>Luau Checkup</h1>
+<p>Colle ton script ou ouvre un fichier .luau ou .lua. L’analyse reste sur cet appareil.</p>
+<textarea id="code" aria-label="Script Luau" rows="10" spellcheck="false">-- Exemple à remplacer
+local label = script.Parent:WaitForChild("Label")
+wait(1)
+print(label.Text)</textarea>
+<div><button id="run">Analyser</button><button id="open">Ouvrir un fichier</button><button id="clear">Effacer</button></div>
+<input hidden type="file" id="file" accept=".luau,.lua,.txt">
+<section aria-live="polite" id="output"></section>
+<p>Contrôles indicatifs uniquement. Vérifie chaque suggestion dans Roblox Studio.</p></main>
+<script src="audit.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const input = el('code'), output = el('output');
+function render(){
+  const hits = audit(input.value);
+  output.replaceChildren();
+  const heading = document.createElement('h2');
+  heading.textContent = hits.length ? 'À vérifier · '+hits.length : 'Aucun signalement';
+  output.append(heading);
+  for(const item of hits){
+    const row = document.createElement('article'), tag = document.createElement('b');
+    tag.textContent = item.id+' · Ligne '+item.line;
+    row.append(tag,item.message);
+    output.append(row);
+  }
+}
+el('run').onclick = render;
+input.oninput = () => output.replaceChildren();
+el('open').onclick = () => el('file').click();
+el('file').onchange = async e => {
+  const file = e.target.files[0];
+  if(file){input.value = await file.text(); e.target.value=''; render();}
+};
+el('clear').onclick = () => {input.value='';input.oninput();input.focus()};
+render();
+</script></html>
